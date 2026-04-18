@@ -1,0 +1,6 @@
+.venv
+[31
+[6
+__pycache__/
+maturin
+server.log
