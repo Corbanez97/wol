@@ -1,0 +1,15 @@
+nohup: ignoring input
+INFO:     Started server process [19083]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8502 (Press CTRL+C to quit)
+INFO:     100.97.87.9:64774 - "GET /docs HTTP/1.1" 200 OK
+INFO:     100.97.87.9:64774 - "GET /openapi.json HTTP/1.1" 200 OK
+INFO:     100.97.87.9:64641 - "GET /docs HTTP/1.1" 200 OK
+INFO:     100.97.87.9:64641 - "GET /openapi.json HTTP/1.1" 200 OK
+INFO:     100.97.87.9:64641 - "GET /docs HTTP/1.1" 200 OK
+INFO:     100.97.87.9:64641 - "GET /openapi.json HTTP/1.1" 200 OK
+Waking up 04:42:1A:25:DA:91...
+Waking up 04:42:1A:25:DA:91...
+Waking up 04:42:1A:25:DA:91...
+INFO:     100.97.87.9:54476 - "POST /wake/desktop HTTP/1.1" 200 OK
