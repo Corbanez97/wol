@@ -1,0 +1,17 @@
+{
+    "broadcast_ip": "192.168.0.255",
+    "devices": {
+        "desktop": {
+            "type": "computer",
+            "mac": "04:42:1A:25:DA:91",
+            "ip": "100.84.102.21",
+            "host": "corbanezdesktop",
+            "user": "lucas"
+        },
+        "lgtv": {
+            "type": "tv",
+            "mac": "24:E8:53:3D:D9:A6",
+            "ip": "192.168.0.14"
+        }
+    }
+}
