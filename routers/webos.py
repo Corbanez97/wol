@@ -90,14 +90,57 @@ def change_input(device: str, input_label: str = Body(..., embed=True)):
     source_control = SourceControl(client)
     sources = source_control.list_sources()
     
-    # Try to find source by label
-    target_source = next((s for s in sources if input_label.lower() in s["label"].lower()), None)
+    clean_label = input_label.lower().replace("_", "")
+    target_source = None
+    for s in sources:
+        s_data = s.data if hasattr(s, "data") and isinstance(s.data, dict) else s
+        try:
+            s_label = (s_data.get("label") or "").lower()
+        except Exception:
+            try:
+                s_label = (s_data["label"] or "").lower()
+            except Exception:
+                s_label = ""
+                
+        try:
+            s_id = (s_data.get("id") or "").lower()
+        except Exception:
+            try:
+                s_id = (s_data["id"] or "").lower()
+            except Exception:
+                s_id = ""
+                
+        try:
+            s_app_id = (s_data.get("appId") or "").lower()
+        except Exception:
+            try:
+                s_app_id = (s_data["appId"] or "").lower()
+            except Exception:
+                s_app_id = ""
+
+        if (clean_label in s_label or 
+            clean_label in s_id or 
+            clean_label in s_app_id):
+            target_source = s
+            break
     
     if not target_source:
         raise HTTPException(status_code=404, detail="Source not found")
         
     source_control.set_source(target_source)
-    return {"status": "input_changed", "source": target_source["label"]}
+    
+    # Get returned label safely
+    res_label = ""
+    if target_source:
+        t_data = target_source.data if hasattr(target_source, "data") and isinstance(target_source.data, dict) else target_source
+        try:
+            res_label = t_data.get("label") or ""
+        except Exception:
+            try:
+                res_label = t_data["label"] or ""
+            except Exception:
+                pass
+    return {"status": "input_changed", "source": res_label}
 
 @router.get("/apps/{device}")
 def list_apps(device: str):
@@ -136,6 +179,57 @@ def get_tv_status(device: str):
         except Exception:
             pass
 
-    return {"status": "online" if online else "offline", "online": online}
+    res = {"status": "online" if online else "offline", "online": online}
+    if online:
+        try:
+            client = get_client(device)
+            from pywebostv.controls import ApplicationControl, SourceControl
+            
+            app_control = ApplicationControl(client)
+            current_app = app_control.get_current()
+            res["current_app"] = current_app
+            
+            source_control = SourceControl(client)
+            sources = source_control.list_sources()
+            
+            current_source = None
+            for s in sources:
+                s_data = s.data if hasattr(s, "data") and isinstance(s.data, dict) else s
+                try:
+                    s_label = s_data.get("label") or ""
+                except Exception:
+                    try:
+                        s_label = s_data["label"] or ""
+                    except Exception:
+                        s_label = ""
+                        
+                try:
+                    s_id = s_data.get("id") or ""
+                except Exception:
+                    try:
+                        s_id = s_data["id"] or ""
+                    except Exception:
+                        s_id = ""
+                        
+                try:
+                    s_app_id = s_data.get("appId") or ""
+                except Exception:
+                    try:
+                        s_app_id = s_data["appId"] or ""
+                    except Exception:
+                        s_app_id = ""
+
+                if current_app and (current_app == s_id or current_app == s_app_id):
+                    current_source = {
+                        "id": s_id,
+                        "label": s_label,
+                        "appId": s_app_id
+                    }
+                    break
+            res["current_source"] = current_source
+        except Exception as e:
+            res["error"] = str(e)
+
+    return res
 
 
