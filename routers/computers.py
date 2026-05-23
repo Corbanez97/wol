@@ -16,6 +16,12 @@ def send_shutdown(host: str):
         check=True
     )
 
+def send_hibernate(host: str):
+    subprocess.run(
+        ["ssh", f"{host}", "shutdown /h"],
+        check=True
+    )
+
 @router.post("/wake/{device}")
 def wake_computer(device: str):
     devices = config.get("devices", {})
@@ -46,3 +52,43 @@ def shutdown_computer(device: str):
         raise HTTPException(status_code=500, detail=str(e))
 
     return {"status": "shutdown_sent", "device": device}
+
+@router.post("/hibernate/{device}")
+def hibernate_computer(device: str):
+    devices = config.get("devices", {})
+    if device not in devices or devices[device].get("type") != "computer":
+        raise HTTPException(status_code=404, detail="Computer not found")
+
+    device_info = devices[device]
+
+    try:
+        send_hibernate(device_info["host"])
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+    return {"status": "hibernate_sent", "device": device}
+
+@router.get("/status/{device}")
+def get_computer_status(device: str):
+    devices = config.get("devices", {})
+    if device not in devices or devices[device].get("type") != "computer":
+        raise HTTPException(status_code=404, detail="Computer not found")
+
+    device_info = devices[device]
+    ip = device_info.get("ip")
+    if not ip:
+        raise HTTPException(status_code=400, detail="Computer IP not configured")
+
+    import socket
+    online = False
+    try:
+        # Check port 22 (SSH) with 0.5s timeout
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+            s.settimeout(0.5)
+            if s.connect_ex((ip, 22)) == 0:
+                online = True
+    except Exception:
+        pass
+
+    return {"status": "online" if online else "offline", "online": online}
+

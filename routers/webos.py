@@ -98,3 +98,44 @@ def change_input(device: str, input_label: str = Body(..., embed=True)):
         
     source_control.set_source(target_source)
     return {"status": "input_changed", "source": target_source["label"]}
+
+@router.get("/apps/{device}")
+def list_apps(device: str):
+    client = get_client(device)
+    app_control = ApplicationControl(client)
+    apps = app_control.list_apps()
+    return {"apps": [app.data for app in apps]}
+
+@router.get("/sources/{device}")
+def list_sources(device: str):
+    client = get_client(device)
+    source_control = SourceControl(client)
+    sources = source_control.list_sources()
+    return {"sources": [source.data for source in sources]}
+
+@router.get("/status/{device}")
+def get_tv_status(device: str):
+    devices = config.get("devices", {})
+    if device not in devices or devices[device].get("type") != "tv":
+        raise HTTPException(status_code=404, detail="TV not found")
+
+    tv_config = devices[device]
+    ip = tv_config.get("ip")
+    if not ip:
+        raise HTTPException(status_code=400, detail="TV IP not configured")
+
+    import socket
+    online = False
+    for port in [3000, 3001]:
+        try:
+            with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+                s.settimeout(0.5)
+                if s.connect_ex((ip, port)) == 0:
+                    online = True
+                    break
+        except Exception:
+            pass
+
+    return {"status": "online" if online else "offline", "online": online}
+
+
