@@ -1,11 +1,12 @@
 from fastapi import FastAPI
-from routers import computers, webos
+from routers import computers, webos, lock
 from config import config
 
 app = FastAPI()
 
 app.include_router(computers.router)
 app.include_router(webos.router)
+app.include_router(lock.router)
 
 @app.get("/")
 def root():

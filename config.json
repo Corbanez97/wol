@@ -12,6 +12,10 @@
             "type": "tv",
             "mac": "24:E8:53:3D:D9:A6",
             "ip": "192.168.0.14"
+        },
+        "door_lock": {
+            "type": "lock",
+            "mac": "XX:XX:XX:XX:XX:XX"
         }
     }
 }

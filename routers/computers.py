@@ -14,7 +14,7 @@ def send_shutdown(host: str, user: str = None):
     target = f"{user}@{host}" if user else host
     try:
         subprocess.run(
-            ["ssh", target, "shutdown /s /t 0"],
+            ["ssh", "-o", "ConnectTimeout=2", target, "shutdown /s /t 0"],
             check=True,
             capture_output=True,
             text=True
@@ -27,7 +27,7 @@ def send_hibernate(host: str, user: str = None):
     target = f"{user}@{host}" if user else host
     try:
         subprocess.run(
-            ["ssh", target, "%windir%\\System32\\rundll32.exe powrprof.dll,SetSuspendState Hibernate"],
+            ["ssh", "-o", "ConnectTimeout=2", target, "%windir%\\System32\\rundll32.exe powrprof.dll,SetSuspendState Hibernate"],
             check=True,
             capture_output=True,
             text=True

@@ -20,6 +20,15 @@ def save_store(store):
     with open(STORE_FILE, "w") as f:
         json.dump(store, f)
 
+def check_tv_port(ip: str, port: int = 3000, timeout: float = 0.5) -> bool:
+    import socket
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+            s.settimeout(timeout)
+            return s.connect_ex((ip, port)) == 0
+    except Exception:
+        return False
+
 def get_client(device: str):
     devices = config.get("devices", {})
     if device not in devices or devices[device].get("type") != "tv":
@@ -29,6 +38,9 @@ def get_client(device: str):
     ip = tv_config.get("ip")
     if not ip:
         raise HTTPException(status_code=400, detail="TV IP not configured")
+        
+    if not check_tv_port(ip):
+        raise HTTPException(status_code=503, detail="TV is offline or unreachable")
         
     try:
         client = WebOSClient(ip)
